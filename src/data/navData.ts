@@ -1,25 +1,25 @@
 export interface NavItem {
   label: string;
   icon: string;
-  active?: boolean;
-  href?: string;
+  path: string;
 }
 
-export interface SideAction {
+export interface FooterAction {
   label: string;
   icon: string;
   href?: string;
+  variant?: 'default' | 'danger';
 }
 
 export const navItems: NavItem[] = [
-  { label: 'Dashboard', icon: 'dashboard', active: true },
-  { label: 'Leave Requests', icon: 'event_note' },
-  { label: 'Calendar', icon: 'calendar_month' },
-  { label: 'Team', icon: 'group' },
-  { label: 'HR Admin Tools', icon: 'admin_panel_settings' },
+  { label: 'Dashboard', icon: 'dashboard', path: '/' },
+  { label: 'Leave Requests', icon: 'event_note', path: '/cuti' },
+  { label: 'Calendar', icon: 'calendar_month', path: '/calendar' },
+  { label: 'Team', icon: 'group', path: '/team' },
+  { label: 'HR Admin Tools', icon: 'admin_panel_settings', path: '/hr' },
 ];
 
-export const sideActions: SideAction[] = [
-  { label: 'Settings', icon: 'settings' },
-  { label: 'Logout', icon: 'logout' },
+export const footerActions: FooterAction[] = [
+  { label: 'Settings', icon: 'settings', variant: 'default' },
+  { label: 'Logout', icon: 'logout', variant: 'danger' },
 ];
