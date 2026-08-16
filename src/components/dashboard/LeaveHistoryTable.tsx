@@ -2,9 +2,64 @@ import type { LeaveRequest } from '../../types';
 
 interface LeaveHistoryTableProps {
   requests: LeaveRequest[];
+  loading?: boolean;
+  error?: string | null;
 }
 
-export function LeaveHistoryTable({ requests }: LeaveHistoryTableProps) {
+export function LeaveHistoryTable({ requests, loading, error }: LeaveHistoryTableProps) {
+  const renderBody = () => {
+    if (loading) {
+      return (
+        <tr>
+          <td colSpan={4} className="p-6 text-center text-on-surface-variant text-sm">
+            Loading leave history...
+          </td>
+        </tr>
+      );
+    }
+
+    if (error) {
+      return (
+        <tr>
+          <td colSpan={4} className="p-6 text-center text-error text-sm">
+            {error}
+          </td>
+        </tr>
+      );
+    }
+
+    if (requests.length === 0) {
+      return (
+        <tr>
+          <td colSpan={4} className="p-6 text-center text-on-surface-variant text-sm">
+            No leave requests yet.
+          </td>
+        </tr>
+      );
+    }
+
+    return requests.map((request) => {
+      const start = request.start_date ?? '';
+      const end = request.end_date ?? '';
+      const dateRange = start && end && start !== end ? `${start} - ${end}` : start || end || 'N/A';
+      const duration = `${request.duration_days} day${request.duration_days !== 1 ? 's' : ''}`;
+
+      return (
+        <tr
+          key={request.id}
+          className="border-b border-outline-variant table-row-hover transition-colors"
+        >
+          <td className="p-3 text-on-surface">{dateRange}</td>
+          <td className="p-3 text-on-surface">{request.leave_type}</td>
+          <td className="p-3 text-on-surface-variant">{duration}</td>
+          <td className="p-3">
+            <StatusCell status={request.status} />
+          </td>
+        </tr>
+      );
+    });
+  };
+
   return (
     <div className="bg-surface-container-lowest rounded-xl border border-[#E5D8A0] card-shadow overflow-hidden flex flex-col">
       <div className="p-4 border-b border-outline-variant flex justify-between items-center bg-[#F7D87F]/30">
@@ -25,21 +80,7 @@ export function LeaveHistoryTable({ requests }: LeaveHistoryTableProps) {
               <th className="p-3 font-semibold">Status</th>
             </tr>
           </thead>
-          <tbody className="text-sm">
-            {requests.map((request) => (
-              <tr
-                key={request.id}
-                className="border-b border-outline-variant table-row-hover transition-colors"
-              >
-                <td className="p-3 text-on-surface">{request.dateRange}</td>
-                <td className="p-3 text-on-surface">{request.leaveType}</td>
-                <td className="p-3 text-on-surface-variant">{request.duration}</td>
-                <td className="p-3">
-                  <StatusCell status={request.status} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
+          <tbody className="text-sm">{renderBody()}</tbody>
         </table>
       </div>
     </div>

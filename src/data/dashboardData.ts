@@ -1,51 +1,52 @@
-import type { Holiday, LeaveRequest, SummaryCard } from '../types';
+import { fetchLeaveRequests, submitLeaveRequest } from './supabase';
+import type { LeaveRequest, SummaryCard, Holiday } from '../types';
 
 export const leaveHistory: LeaveRequest[] = [
   {
     id: '1',
-    dateRange: 'Nov 24 - Nov 26, 2023',
-    leaveType: 'Annual Leave',
-    duration: '3 days',
+    leave_type: 'Annual Leave',
+    start_date: '2023-11-24',
+    end_date: '2023-11-26',
+    duration_days: 3,
+    reason: 'Family vacation',
     status: 'Pending',
+    created_at: '2023-11-20T00:00:00Z',
   },
   {
     id: '2',
-    dateRange: 'Oct 12, 2023',
-    leaveType: 'Sick Leave',
-    duration: '1 day',
+    leave_type: 'Sick Leave',
+    start_date: '2023-10-12',
+    end_date: '2023-10-12',
+    duration_days: 1,
+    reason: 'Not feeling well',
     status: 'Approved',
+    created_at: '2023-10-10T00:00:00Z',
   },
   {
     id: '3',
-    dateRange: 'Sep 01 - Sep 05, 2023',
-    leaveType: 'Annual Leave',
-    duration: '5 days',
+    leave_type: 'Annual Leave',
+    start_date: '2023-09-01',
+    end_date: '2023-09-05',
+    duration_days: 5,
+    reason: 'Extended holiday',
     status: 'Approved',
+    created_at: '2023-08-28T00:00:00Z',
   },
   {
     id: '4',
-    dateRange: 'Jul 14, 2023',
-    leaveType: 'Personal Day',
-    duration: '1 day',
+    leave_type: 'Personal Day',
+    start_date: '2023-07-14',
+    end_date: '2023-07-14',
+    duration_days: 1,
+    reason: 'Personal matter',
     status: 'Rejected',
+    created_at: '2023-07-10T00:00:00Z',
   },
 ];
 
 export const upcomingHolidays: Holiday[] = [
-  {
-    id: '1',
-    month: 'Dec',
-    day: '25',
-    name: "Christmas Day",
-    type: 'Company Holiday',
-  },
-  {
-    id: '2',
-    month: 'Jan',
-    day: '01',
-    name: "New Year's Day",
-    type: 'Company Holiday',
-  },
+  { id: '1', month: 'Dec', day: '25', name: 'Christmas Day', type: 'Company Holiday' },
+  { id: '2', month: 'Jan', day: '01', name: "New Year's Day", type: 'Company Holiday' },
 ];
 
 export const summaryCards: SummaryCard[] = [
@@ -83,3 +84,17 @@ export const summaryCards: SummaryCard[] = [
     icon: '',
   },
 ];
+
+export async function getLeaveRequests(): Promise<LeaveRequest[]> {
+  try {
+    return await fetchLeaveRequests();
+  } catch {
+    return leaveHistory;
+  }
+}
+
+export async function createLeaveRequest(
+  payload: Omit<LeaveRequest, 'id' | 'created_at' | 'status'>
+): Promise<LeaveRequest> {
+  return submitLeaveRequest(payload);
+}

@@ -1,9 +1,11 @@
+import { useState, useEffect, type FormEvent } from 'react';
 import { Sidebar } from '../components/layout/Sidebar';
 import { TopNavBar } from '../components/layout/TopNavBar';
 import { LeaveDetailsSection } from '../components/applyLeave/LeaveDetailsSection';
 import { DocumentsSection } from '../components/applyLeave/DocumentsSection';
 import { HandoverSection } from '../components/applyLeave/HandoverSection';
 import { FormActions } from '../components/applyLeave/FormActions';
+import { createLeaveRequest } from '../data/dashboardData';
 import { leaveTypes } from '../data/applyLeaveData';
 import { navItems, footerActions } from '../data/navData';
 
@@ -36,7 +38,79 @@ const APPLY_CTA = (
   </button>
 );
 
+type Feedback = { type: 'success' | 'error'; message: string } | null;
+
 export function ApplyLeave() {
+  const [leaveType, setLeaveType] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [reason, setReason] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback>(null);
+
+  useEffect(() => {
+    if (feedback) {
+      const timer = setTimeout(() => setFeedback(null), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [feedback]);
+
+  const handleChange = (field: 'leaveType' | 'startDate' | 'endDate' | 'reason', value: string) => {
+    switch (field) {
+      case 'leaveType':
+        setLeaveType(value);
+        break;
+      case 'startDate':
+        setStartDate(value);
+        break;
+      case 'endDate':
+        setEndDate(value);
+        break;
+      case 'reason':
+        setReason(value);
+        break;
+    }
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setFeedback(null);
+
+    if (!leaveType || !startDate || !endDate || !reason.trim()) {
+      setFeedback({ type: 'error', message: 'Please fill in all required fields.' });
+      return;
+    }
+
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    if (end < start) {
+      setFeedback({ type: 'error', message: 'End date cannot be before start date.' });
+      return;
+    }
+
+    const durationDays = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1);
+
+    setLoading(true);
+    try {
+      await createLeaveRequest({
+        leave_type: leaveType,
+        start_date: startDate,
+        end_date: endDate,
+        duration_days: durationDays,
+        reason: reason.trim(),
+      });
+      setFeedback({ type: 'success', message: 'Leave request submitted successfully!' });
+      setLeaveType('');
+      setStartDate('');
+      setEndDate('');
+      setReason('');
+    } catch {
+      setFeedback({ type: 'error', message: 'Failed to submit. Please try again.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="bg-background text-on-surface font-body-md antialiased min-h-screen flex flex-col md:flex-row overflow-x-hidden">
       <Sidebar
@@ -66,13 +140,33 @@ export function ApplyLeave() {
               are correct.
             </p>
           </div>
-          <form className="space-y-section-gap">
-            <LeaveDetailsSection leaveTypes={leaveTypes} />
+
+          {feedback && (
+            <div
+              className={`mb-4 p-4 rounded-lg text-sm font-medium ${
+                feedback.type === 'success'
+                  ? 'bg-green-100 text-green-800'
+                  : 'bg-red-100 text-red-800'
+              }`}
+            >
+              {feedback.message}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-section-gap">
+            <LeaveDetailsSection
+              leaveType={leaveType}
+              startDate={startDate}
+              endDate={endDate}
+              reason={reason}
+              leaveTypes={leaveTypes}
+              onChange={handleChange}
+            />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-section-gap">
               <DocumentsSection />
               <HandoverSection />
             </div>
-            <FormActions />
+            <FormActions loading={loading} />
           </form>
         </div>
       </main>
